@@ -1,0 +1,1460 @@
+<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Padel Tournament &amp; Partner Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            padel: {
+              blue: '#2563eb',
+              dark: '#0b1120',
+              panel: '#111827'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b1120] text-slate-100 antialiased">
+  <!-- Top Header Banner -->
+  <header class="bg-blue-950/90 border-b border-blue-800/60 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="openWhatsAppHubModal()"
+          class="px-3 py-1.5 rounded-xl bg-blue-900/80 hover:bg-blue-800 text-xs font-semibold text-blue-100 border border-blue-700/70 transition flex items-center gap-1.5">
+          <span>🎾</span>
+          <span>WhatsApp Group Hub</span>
+        </button>
+      </div>
+
+      <button type="button" onclick="backToCalendar()" class="text-center group">
+        <h1 class="text-lg sm:text-2xl font-extrabold tracking-wide text-white uppercase group-hover:text-blue-200 transition">
+          PADEL CALENDAR
+        </h1>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <select id="theme-selector" onchange="applyThemeSelection(this.value)"
+          class="px-3 py-1.5 rounded-xl bg-slate-900/90 text-xs font-semibold text-slate-200 border border-slate-700 focus:outline-none">
+          <option value="night">🌙 Night Court</option>
+          <option value="midnight">🌌 Deep Midnight</option>
+          <option value="slate">🏟️ Stadium Slate</option>
+        </select>
+
+        <button type="button" onclick="openShareSummaryModal()"
+          class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow transition flex items-center gap-1.5">
+          <span>📋</span>
+          <span>Share Summary</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- Tip & Reset Bar -->
+    <div class="bg-slate-900/85 border border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-blue-400 inline-block"></span>
+        <span>Click any <strong class="text-white">Tournament Card</strong> to view lineup, sign up, or find a partner. Events starting within <strong class="text-amber-300">4 hours</strong> are auto-removed.</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="week-filter-badge" class="hidden px-2.5 py-1 rounded-lg bg-blue-950 text-blue-200 border border-blue-800 font-semibold"></span>
+        <button type="button" onclick="resetSampleData()" class="text-slate-400 hover:text-white underline font-medium transition">
+          Reset Sample Data
+        </button>
+      </div>
+    </div>
+
+    <!-- Calendar View -->
+    <section id="calendar-view" class="space-y-6">
+      <div id="weeks-container" class="space-y-6"></div>
+
+      <div>
+        <button type="button" onclick="addNewWeek()"
+          class="px-5 py-3.5 rounded-2xl border-2 border-dashed border-slate-700 hover:border-blue-500 bg-slate-900/60 hover:bg-slate-900 text-sm font-bold text-slate-200 transition flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">+</span>
+          <span>Add New Week</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Tournament Detail View -->
+    <section id="tournament-detail-view" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="backToCalendar()"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+          ← Back to Calendar
+        </button>
+
+        <div class="flex items-center gap-2">
+          <span id="detail-week-pill" class="px-3 py-1.5 rounded-xl bg-slate-900 text-slate-200 border border-slate-700 text-xs font-extrabold tracking-wide"></span>
+          <button type="button" onclick="openEditActiveTournamentModal()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+            ✏️ Edit Event
+          </button>
+          <button type="button" onclick="openQuickDateModal()"
+            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">
+            🕒 Change Date / Time
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="detail-week-badge" class="px-2.5 py-0.5 rounded-lg bg-blue-950 text-blue-300 border border-blue-800 text-xs font-bold"></span>
+              <span id="detail-level-badge" class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold"></span>
+              <span id="detail-duration-badge" class="px-2.5 py-0.5 rounded-lg bg-emerald-950/80 text-emerald-300 border border-emerald-800/70 text-xs font-bold"></span>
+            </div>
+            <h2 id="detail-tournament-name" class="text-2xl font-extrabold text-white"></h2>
+            <p id="detail-club-name" class="text-sm text-slate-400 font-medium"></p>
+          </div>
+
+          <div class="text-left sm:text-right">
+            <div id="detail-datetime" class="text-sm font-bold text-blue-300"></div>
+            <div id="detail-spots-summary" class="text-xs text-slate-400 mt-0.5"></div>
+          </div>
+        </div>
+
+        <!-- Tip Bar -->
+        <div class="pt-3 border-t border-slate-800 text-xs text-slate-400">
+          💡 Tip: Click any <strong class="text-slate-200">colored circle</strong> to toggle status, or click any <strong class="text-slate-200">player name / level / + Claim</strong> to edit or remove.
+        </div>
+
+        <!-- Two-Column Lineup + Guide Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 space-y-3">
+            <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/70">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-900 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
+                    <th class="py-3 px-4 w-12">#</th>
+                    <th class="py-3 px-4">Player 1</th>
+                    <th class="py-3 px-4 w-24">Level</th>
+                    <th class="py-3 px-4">Partner</th>
+                    <th class="py-3 px-4 w-24">Level</th>
+                  </tr>
+                </thead>
+                <tbody id="players-table-body" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+
+            <div>
+              <button type="button" onclick="openPlayerModal(null, 'player1', false)"
+                class="px-4 py-2.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 text-xs font-bold transition flex items-center gap-2">
+                <span>+ Add row</span>
+                <span class="text-slate-400 font-normal">(Add yourself, a pair, or look for a partner)</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="lg:col-span-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-4 text-xs text-slate-300">
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-emerald-500 border border-slate-900 inline-block shrink-0"></span>
+                <span class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 font-medium">Booked the event</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-amber-400 border border-slate-900 inline-block shrink-0"></span>
+                <span class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 font-medium">Not Booked , but interested</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-rose-600 border border-slate-900 inline-block shrink-0"></span>
+                <span class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 font-medium">Missing partner</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 space-y-2">
+              <h4 class="text-sm font-bold text-white">How It Works</h4>
+              <ul class="list-disc pl-4 space-y-1.5 text-slate-400 leading-relaxed">
+                <li>Add a new row to join solo, pair up with a partner, or mark a missing partner spot.</li>
+                <li>Click any player/partner name or level to edit details or clear a spot.</li>
+                <li>Click any colored circle to toggle between Booked, Not Booked (interested), and Missing partner.</li>
+                <li>Book your spot through the official club/app and coordinate directly with your partner.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Post / Edit Tournament Modal -->
+  <div id="modal-tournament" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#111827] border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto">
+      <div class="bg-blue-950/90 px-5 py-4 flex items-center justify-between border-b border-blue-800/60">
+        <h3 id="modal-tournament-title" class="text-lg font-extrabold text-white">Post New Tournament</h3>
+        <button type="button" onclick="closeTournamentModal()" class="text-slate-300 hover:text-white text-xl font-bold leading-none px-2">&times;</button>
+      </div>
+
+      <form id="form-tournament" onsubmit="handleSaveTournament(event)" class="p-5 space-y-4">
+        <input type="hidden" id="edit-tournament-id" />
+        <input type="hidden" id="edit-week-id" />
+
+        <div>
+          <label for="input-t-name" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Tournament Name</label>
+          <input type="text" id="input-t-name" required placeholder="e.g. Friday Americano / Tournament 1"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 text-white border border-slate-700 focus:ring-2 focus:ring-padel-blue focus:border-padel-blue outline-none text-sm font-medium" />
+        </div>
+
+        <div>
+          <label for="input-t-club" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Club Name</label>
+          <input type="text" id="input-t-club" required placeholder="e.g. Padel Center / Club name 1"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 text-white border border-slate-700 focus:ring-2 focus:ring-padel-blue focus:border-padel-blue outline-none text-sm font-medium" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Tournament Level (Min 1 – Max 10)</label>
+          <div class="grid grid-cols-2 gap-3 items-center">
+            <input type="number" id="input-t-min-level" min="1" max="10" step="0.5" required placeholder="Min (1–10)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 text-white border border-slate-700 focus:ring-2 focus:ring-padel-blue focus:border-padel-blue outline-none text-sm font-medium" />
+            <input type="number" id="input-t-max-level" min="1" max="10" step="0.5" required placeholder="Max (1–10)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 text-white border border-slate-700 focus:ring-2 focus:ring-padel-blue focus:border-padel-blue outline-none text-sm font-medium" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="input-t-date" class="block text-xs font-semibold uppercase text-slate-400 mb-1">📅 Date</label>
+            <input type="date" id="input-t-date" required oninput="updateTournamentModalPreview()" onchange="updateTournamentModalPreview()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 text-white border border-slate-700 focus:ring-2 focus:ring-padel-blue focus:border-padel-blue outline-none text-sm font-medium" />
+          </div>
+
+          <div>
+            <label for="input-t-time" class="block text-xs font-semibold uppercase text-slate-400 mb-1">🕒 Time (15m)</label>
+            <select id="input-t-time" required onchange="updateTournamentModalPreview()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 text-white border border-slate-700 focus:ring-2 focus:ring-padel-blue focus:border-padel-blue outline-none text-sm font-medium cursor-pointer"></select>
+          </div>
+
+          <div>
+            <label for="input-t-duration" class="block text-xs font-semibold uppercase text-slate-400 mb-1">⏱️ How Long (30m)</label>
+            <select id="input-t-duration" onchange="updateTournamentModalPreview()"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 text-white border border-slate-700 focus:ring-2 focus:ring-padel-blue focus:border-padel-blue outline-none text-sm font-medium">
+              <option value="30">30 mins</option>
+              <option value="60">1 hr</option>
+              <option value="90" selected>1 hr 30 mins</option>
+              <option value="120">2 hrs</option>
+              <option value="150">2 hrs 30 mins</option>
+              <option value="180">3 hrs</option>
+              <option value="210">3 hrs 30 mins</option>
+              <option value="240">4 hrs</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tournament-formatted-preview"
+          class="bg-slate-900/70 border border-slate-700/80 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400 font-medium">Formatted Display:</span>
+          <span id="tournament-preview-text" class="font-bold text-white text-right"></span>
+        </div>
+
+        <div id="tournament-time-blocked-banner"
+          class="hidden bg-rose-950/70 border border-rose-500/50 rounded-xl px-3.5 py-2.5 text-xs text-rose-200 font-medium">
+          Tournaments starting within 4 hours of the current time cannot be scheduled. Please choose a start time at least 4 hours ahead.
+        </div>
+
+        <!-- Disclaimer Box -->
+        <div class="bg-slate-900/80 border border-amber-500/30 rounded-xl p-3.5 text-[11px] leading-relaxed text-slate-300 space-y-1.5">
+          <p class="font-bold text-amber-300 uppercase tracking-wide">Disclaimer</p>
+          <p>
+            This application does not guarantee any event, court, or spot in a tournament. It is provided solely as a community platform to help players connect with a padel partner for listed events.
+          </p>
+          <p>
+            Users are solely responsible for booking events through the proper official channel or app, as well as for accepting partners and communicating directly with them. Please do not post personal details anywhere on the platform, such as your email address, phone number, or home address.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-2">
+          <button type="button" id="btn-delete-tournament" onclick="handleDeleteTournament()"
+            class="hidden px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-700/60 text-xs font-bold transition">
+            Delete
+          </button>
+
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button type="button" onclick="closeTournamentModal()"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+              Cancel
+            </button>
+            <button type="submit" id="btn-save-tournament"
+              class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow transition">
+              Save Tournament
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Player / Partner Modal -->
+  <div id="modal-player" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-slate-700/80 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 px-5 py-4 flex items-center justify-between border-b border-slate-800">
+        <h3 id="modal-player-title" class="text-base font-extrabold text-white">Edit Player Spot</h3>
+        <button type="button" onclick="closePlayerModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none px-2">&times;</button>
+      </div>
+
+      <form id="form-player" onsubmit="handleSavePlayer(event)" class="p-5 space-y-4">
+        <input type="hidden" id="player-row-index" />
+        <input type="hidden" id="player-slot" />
+
+        <div>
+          <label for="input-player-name" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Player Name</label>
+          <input type="text" id="input-player-name" required placeholder="Enter player name"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium" />
+        </div>
+
+        <div>
+          <label for="input-player-level" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Level (1–10, e.g. 1,5 or 1,4)</label>
+          <input type="text" id="input-player-level" placeholder="e.g. 3,5 or 4,5"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium" />
+        </div>
+
+        <div>
+          <label for="input-player-status" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Status</label>
+          <select id="input-player-status"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium">
+            <option value="amber">🟡 Looking / Pending</option>
+            <option value="green">🟢 Confirmed</option>
+            <option value="red">🔴 Open Spot</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" id="btn-remove-player" onclick="handleRemovePlayerSpot()"
+            class="px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800/60 text-xs font-bold transition">
+            Clear / Remove
+          </button>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closePlayerModal()"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+              Cancel
+            </button>
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+              Save Spot
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Date / Time Modal -->
+  <div id="modal-quick-date" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-slate-700/80 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 px-5 py-4 flex items-center justify-between border-b border-slate-800">
+        <h3 class="text-base font-extrabold text-white">Change Date, Time &amp; Duration</h3>
+        <button type="button" onclick="closeQuickDateModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none px-2">&times;</button>
+      </div>
+
+      <form onsubmit="handleSaveQuickDate(event)" class="p-5 space-y-4">
+        <div>
+          <label for="quick-date-input" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Date</label>
+          <input type="date" id="quick-date-input" required oninput="updateQuickDateBanner()" onchange="updateQuickDateBanner()"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="quick-time-input" class="block text-xs font-semibold uppercase text-slate-400 mb-1">Start Time (15m)</label>
+            <select id="quick-time-input" required onchange="updateQuickDateBanner()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium cursor-pointer"></select>
+          </div>
+
+          <div>
+            <label for="quick-duration-input" class="block text-xs font-semibold uppercase text-slate-400 mb-1">How Long (30m)</label>
+            <select id="quick-duration-input"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-medium">
+              <option value="30">30 mins</option>
+              <option value="60">1 hr</option>
+              <option value="90">1 hr 30 mins</option>
+              <option value="120">2 hrs</option>
+              <option value="150">2 hrs 30 mins</option>
+              <option value="180">3 hrs</option>
+              <option value="210">3 hrs 30 mins</option>
+              <option value="240">4 hrs</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="quick-date-blocked-banner"
+          class="hidden bg-rose-950/70 border border-rose-500/50 rounded-xl px-3.5 py-2.5 text-xs text-rose-200 font-medium">
+          Tournaments starting within 4 hours cannot be scheduled.
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeQuickDateModal()"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+            Cancel
+          </button>
+          <button type="submit" id="btn-save-quick-date"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+            Update Schedule
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Summary Modal -->
+  <div id="modal-share" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-slate-700/80 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 px-5 py-4 flex items-center justify-between border-b border-slate-800">
+        <h3 class="text-base font-extrabold text-white">Share Tournament Summary</h3>
+        <button type="button" onclick="closeShareSummaryModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none px-2">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <textarea id="share-summary-text" rows="10" readonly
+          class="w-full p-3.5 rounded-xl bg-slate-950 text-slate-200 border border-slate-800 text-xs font-mono leading-relaxed focus:outline-none"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeShareSummaryModal()"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+            Close
+          </button>
+          <button type="button" onclick="copyShareSummary()"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            Copy Summary
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Group Hub Modal -->
+  <div id="modal-whatsapp" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#111827] border border-slate-700/80 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 px-5 py-4 flex items-center justify-between border-b border-slate-800">
+        <h3 class="text-base font-extrabold text-white">WhatsApp Group Hub</h3>
+        <button type="button" onclick="closeWhatsAppHubModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none px-2">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm text-slate-300">
+        <p class="text-xs text-slate-400">
+          Use <strong>Share Summary</strong> to post upcoming tournaments and open partner spots directly to your padel group chat. Remember not to share personal contact details in public chats.
+        </p>
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="closeWhatsAppHubModal()"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+            Got It
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'padel_calendar_state_v4';
+    const AUTO_REMOVE_HOURS = 4;
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold border border-slate-600 shadow-lg transition-opacity duration-300';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function applyThemeSelection(theme) {
+      const body = document.body;
+      body.classList.remove('bg-[#0b1120]', 'bg-[#050811]', 'bg-[#0f172a]');
+      if (theme === 'midnight') {
+        body.classList.add('bg-[#050811]');
+      } else if (theme === 'slate') {
+        body.classList.add('bg-[#0f172a]');
+      } else {
+        body.classList.add('bg-[#0b1120]');
+      }
+    }
+
+    function toLocalDateISO(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getISOWeekInfo(dateISO) {
+      const parts = (dateISO || '').split('-').map(Number);
+      const baseDate = parts.length === 3 && parts[0] && parts[1] && parts[2]
+        ? new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]))
+        : new Date();
+      const target = new Date(Date.UTC(baseDate.getUTCFullYear(), baseDate.getUTCMonth(), baseDate.getUTCDate()));
+      const dayNum = target.getUTCDay() || 7;
+      target.setUTCDate(target.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
+      const weekNumber = Math.ceil((((target - yearStart) / 86400000) + 1) / 7);
+      return { weekNumber, year: target.getUTCFullYear() };
+    }
+
+    function snapTimeTo15Minutes(timeStr) {
+      if (!timeStr || typeof timeStr !== 'string' || !timeStr.includes(':')) return '16:00';
+      const [hRaw, mRaw] = timeStr.split(':').map(Number);
+      const hours = Number.isFinite(hRaw) ? Math.min(23, Math.max(0, hRaw)) : 16;
+      const mins = Number.isFinite(mRaw) ? Math.min(59, Math.max(0, mRaw)) : 0;
+      const totalMins = Math.min(23 * 60 + 45, Math.round((hours * 60 + mins) / 15) * 15);
+      const outH = String(Math.floor(totalMins / 60)).padStart(2, '0');
+      const outM = String(totalMins % 60).padStart(2, '0');
+      return `${outH}:${outM}`;
+    }
+
+    function populate15MinuteSelect(selectEl, selectedValue = '18:00') {
+      if (!selectEl) return;
+      const snapped = snapTimeTo15Minutes(selectedValue);
+      let html = '';
+      for (let total = 0; total < 24 * 60; total += 15) {
+        const h = String(Math.floor(total / 60)).padStart(2, '0');
+        const m = String(total % 60).padStart(2, '0');
+        const val = `${h}:${m}`;
+        html += `<option value="${val}" ${val === snapped ? 'selected' : ''}>${val}</option>`;
+      }
+      selectEl.innerHTML = html;
+      selectEl.value = snapped;
+    }
+
+    function snapDurationTo30Minutes(mins) {
+      const n = Number(mins);
+      if (!Number.isFinite(n) || n <= 0) return 90;
+      return Math.min(240, Math.max(30, Math.round(n / 30) * 30));
+    }
+
+    function formatDurationLabel(mins) {
+      const d = snapDurationTo30Minutes(mins);
+      const hrs = Math.floor(d / 60);
+      const rem = d % 60;
+      if (hrs === 0) return `${rem} mins`;
+      if (rem === 0) return hrs === 1 ? '1 hr' : `${hrs} hrs`;
+      return `${hrs} ${hrs === 1 ? 'hr' : 'hrs'} ${rem} mins`;
+    }
+
+    function formatDateTimeDisplay(dateISO, time24) {
+      const snappedTime = snapTimeTo15Minutes(time24 || '16:00');
+      const parts = (dateISO || '').split('-').map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+        return `Date TBD – ${snappedTime}`;
+      }
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      const weekday = d.toLocaleDateString('en-US', { weekday: 'long' });
+      const month = d.toLocaleDateString('en-US', { month: 'short' });
+      const day = d.getDate();
+      return `${weekday} ${month} ${day} – ${snappedTime}`;
+    }
+
+    function getEventStartDate(dateISO, time24) {
+      const parts = (dateISO || '').split('-').map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return null;
+      const snapped = snapTimeTo15Minutes(time24 || '00:00');
+      const [hh, mm] = snapped.split(':').map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2], hh || 0, mm || 0, 0, 0);
+    }
+
+    function isWithinFourHoursBeforeStart(dateISO, time24) {
+      const start = getEventStartDate(dateISO, time24);
+      if (!start) return false;
+      const cutoffMs = AUTO_REMOVE_HOURS * 60 * 60 * 1000;
+      return (start.getTime() - Date.now()) <= cutoffMs;
+    }
+
+    function purgeExpiredEventsInState(state) {
+      if (!state || !Array.isArray(state.weeks)) return false;
+      let changed = false;
+      state.weeks.forEach(week => {
+        const beforeCount = (week.tournaments || []).length;
+        week.tournaments = (week.tournaments || []).filter(t => {
+          const snappedTime = snapTimeTo15Minutes(t.time24 || '16:00');
+          if (t.time24 !== snappedTime) {
+            t.time24 = snappedTime;
+            t.dateTime = formatDateTimeDisplay(t.dateISO, snappedTime);
+            changed = true;
+          }
+          if (!t.durationMinutes) {
+            t.durationMinutes = 90;
+            changed = true;
+          }
+          return !isWithinFourHoursBeforeStart(t.dateISO, t.time24);
+        });
+        if (week.tournaments.length !== beforeCount) {
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
+    function normalizeLevelInput(rawVal) {
+      if (rawVal === null || rawVal === undefined) return { valid: true, formatted: '' };
+      const cleaned = String(rawVal).trim().replace(',', '.');
+      if (cleaned === '') return { valid: true, formatted: '' };
+      const num = Number(cleaned);
+      if (!Number.isFinite(num) || num < 1 || num > 10) {
+        return { valid: false, formatted: '' };
+      }
+      const rounded = Math.round(num * 10) / 10;
+      return { valid: true, formatted: String(rounded).replace('.', ',') };
+    }
+
+    function getDefaultWeeksNearNow() {
+      const now = new Date();
+      const d1 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2);
+      const d2 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 5);
+      const d3 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 9);
+
+      const iso1 = toLocalDateISO(d1);
+      const iso2 = toLocalDateISO(d2);
+      const iso3 = toLocalDateISO(d3);
+
+      const w1 = getISOWeekInfo(iso1);
+      const w2 = getISOWeekInfo(iso2);
+      const w3 = getISOWeekInfo(iso3);
+
+      const t1 = {
+        id: 't-sample-1',
+        name: 'Friday Americano',
+        club: 'Padel Center',
+        minLevel: 3,
+        maxLevel: 6,
+        level: 'Level 3–6',
+        dateISO: iso1,
+        time24: '18:15',
+        durationMinutes: 90,
+        dateTime: formatDateTimeDisplay(iso1, '18:15'),
+        rows: [
+          {
+            player1: { name: 'Player name 1', level: '4,5', status: 'green' },
+            partner: { name: 'Partner name 1', level: '4,5', status: 'green' }
+          },
+          {
+            player1: { name: 'Player name 2', level: '3,5', status: 'amber' },
+            partner: { name: 'Partner name 2', level: '3,5', status: 'red' }
+          },
+          {
+            player1: { name: 'Partner name 3', level: '3', status: 'amber' },
+            partner: { name: 'Partner name 3', level: '3', status: 'red' }
+          }
+        ]
+      };
+
+      const t2 = {
+        id: 't-sample-2',
+        name: 'Evening Mix Padel',
+        club: 'North Court Club',
+        minLevel: 2,
+        maxLevel: 5,
+        level: 'Level 2–5',
+        dateISO: iso2,
+        time24: '17:30',
+        durationMinutes: 120,
+        dateTime: formatDateTimeDisplay(iso2, '17:30'),
+        rows: [
+          {
+            player1: { name: 'Liam', level: '3', status: 'amber' },
+            partner: { name: '', level: '', status: 'red' }
+          }
+        ]
+      };
+
+      const t3 = {
+        id: 't-sample-3',
+        name: 'Weekend Doubles Cup',
+        club: 'Westside Padel Arena',
+        minLevel: 4,
+        maxLevel: 7,
+        level: 'Level 4–7',
+        dateISO: iso3,
+        time24: '10:00',
+        durationMinutes: 150,
+        dateTime: formatDateTimeDisplay(iso3, '10:00'),
+        rows: []
+      };
+
+      const weekMap = new Map();
+      const addToWeek = (info, t) => {
+        const key = `${info.year}-${info.weekNumber}`;
+        if (!weekMap.has(key)) {
+          weekMap.set(key, {
+            id: `wk-${info.weekNumber}-${info.year}`,
+            weekNumber: info.weekNumber,
+            year: info.year,
+            tournaments: []
+          });
+        }
+        weekMap.get(key).tournaments.push(t);
+      };
+
+      addToWeek(w1, t1);
+      addToWeek(w2, t2);
+      addToWeek(w3, t3);
+
+      return {
+        weeks: Array.from(weekMap.values())
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    let appState = loadState();
+    if (!appState || !Array.isArray(appState.weeks) || appState.weeks.length === 0) {
+      appState = getDefaultWeeksNearNow();
+      saveState();
+    } else if (purgeExpiredEventsInState(appState)) {
+      saveState();
+    }
+
+    let activeWeekId = null;
+    let activeTournamentId = null;
+    let weekFilterIndex = null;
+
+    function resetSampleData() {
+      appState = getDefaultWeeksNearNow();
+      weekFilterIndex = null;
+      activeWeekId = null;
+      activeTournamentId = null;
+      saveState();
+      backToCalendar();
+      showToast('Sample data restored');
+    }
+
+    function addNewWeek() {
+      let maxYear = new Date().getFullYear();
+      let maxWeek = getISOWeekInfo(toLocalDateISO(new Date())).weekNumber;
+      appState.weeks.forEach(w => {
+        if (w.year > maxYear || (w.year === maxYear && w.weekNumber > maxWeek)) {
+          maxYear = w.year;
+          maxWeek = w.weekNumber;
+        }
+      });
+      const nextWeek = maxWeek >= 52 ? 1 : maxWeek + 1;
+      const nextYear = maxWeek >= 52 ? maxYear + 1 : maxYear;
+      const id = `wk-${nextWeek}-${nextYear}-${Date.now().toString().slice(-4)}`;
+      appState.weeks.push({
+        id,
+        weekNumber: nextWeek,
+        year: nextYear,
+        tournaments: []
+      });
+      saveState();
+      renderCalendarView();
+      showToast(`Added WK${nextWeek} ${nextYear}`);
+    }
+
+    function getTournamentStats(t) {
+      const rows = t.rows || [];
+      let joined = 0;
+      let openSpots = 0;
+      rows.forEach(r => {
+        if (r.player1 && r.player1.name && r.player1.name.trim()) {
+          joined += 1;
+        }
+        if (r.partner && r.partner.name && r.partner.name.trim()) {
+          joined += 1;
+        } else {
+          openSpots += 1;
+        }
+      });
+      return { joined, openSpots };
+    }
+
+    function renderCalendarView() {
+      purgeExpiredEventsInState(appState);
+      const container = document.getElementById('weeks-container');
+      const badge = document.getElementById('week-filter-badge');
+      if (!container) return;
+
+      if (badge) {
+        if (weekFilterIndex !== null && appState.weeks[weekFilterIndex]) {
+          const fw = appState.weeks[weekFilterIndex];
+          badge.textContent = `Filtered: WK${fw.weekNumber} ${fw.year}`;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      const weeksToRender = weekFilterIndex !== null && appState.weeks[weekFilterIndex]
+        ? [appState.weeks[weekFilterIndex]]
+        : appState.weeks;
+
+      container.innerHTML = weeksToRender.map(week => {
+        const tournaments = week.tournaments || [];
+        const cardsHtml = tournaments.map(t => {
+          const stats = getTournamentStats(t);
+          const statusLine = stats.joined === 0
+            ? 'No players yet • Be first!'
+            : `${stats.joined} joined${stats.openSpots > 0 ? ' • Partner spot open' : ' • Pair ready'}`;
+          const durLabel = formatDurationLabel(t.durationMinutes || 90);
+          const dtText = formatDateTimeDisplay(t.dateISO, t.time24);
+          const levelLabel = (t.level || `Level ${t.minLevel ?? 1}–${t.maxLevel ?? 10}`).toUpperCase();
+
+          return `
+            <button type="button" onclick="openTournamentDetail('${week.id}', '${t.id}')"
+              class="w-full sm:w-64 shrink-0 text-left bg-slate-900/90 hover:bg-slate-800/90 border border-slate-700/80 hover:border-blue-500/70 rounded-2xl p-3.5 space-y-2 transition shadow">
+              <div class="h-9 px-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-center font-bold text-sm text-white truncate">
+                ${escapeHtml(t.name)}
+              </div>
+              <div class="h-9 px-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-center font-bold text-xs text-blue-300 tracking-wide truncate">
+                ${escapeHtml(levelLabel)}
+              </div>
+              <div class="h-9 px-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-center font-semibold text-xs text-slate-300 truncate">
+                ${escapeHtml(t.club)}
+              </div>
+              <div class="h-9 px-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-center font-semibold text-xs text-slate-200 truncate">
+                📅 ${escapeHtml(dtText)} • ${escapeHtml(durLabel)}
+              </div>
+              <div class="h-9 px-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-center font-medium text-xs text-slate-400 truncate">
+                ${escapeHtml(statusLine)}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="pb-6 border-b border-slate-800/80 flex flex-col sm:flex-row items-stretch sm:items-start gap-4">
+            <div class="w-full sm:w-24 shrink-0 rounded-2xl bg-blue-900/70 border border-blue-700/70 py-4 px-3 flex sm:flex-col items-center justify-between sm:justify-center gap-1 text-center">
+              <span class="text-base font-extrabold text-white tracking-wide">WK${week.weekNumber}</span>
+              <span class="text-xs font-semibold text-blue-200">${week.year}</span>
+            </div>
+
+            <div class="flex-1 flex flex-wrap items-stretch gap-4">
+              ${cardsHtml}
+              <button type="button" onclick="openNewTournamentModalForWeek(${week.weekNumber}, ${week.year})"
+                class="w-full sm:w-56 min-h-[14rem] rounded-2xl border-2 border-dashed border-slate-700 hover:border-blue-500 bg-slate-900/50 hover:bg-slate-900 flex flex-col items-center justify-center gap-2.5 p-4 text-slate-300 hover:text-white transition">
+                <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg font-bold shadow">+</span>
+                <span class="text-sm font-bold">Add Tournament</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function findTournamentContext(weekId, tournamentId) {
+      const week = appState.weeks.find(w => w.id === weekId);
+      if (!week) return null;
+      const tournament = (week.tournaments || []).find(t => t.id === tournamentId);
+      if (!tournament) return null;
+      return { week, tournament };
+    }
+
+    function openTournamentDetail(weekId, tournamentId) {
+      purgeExpiredEventsInState(appState);
+      const ctx = findTournamentContext(weekId, tournamentId);
+      if (!ctx) {
+        backToCalendar();
+        return;
+      }
+      activeWeekId = ctx.week.id;
+      activeTournamentId = ctx.tournament.id;
+
+      document.getElementById('calendar-view').classList.add('hidden');
+      document.getElementById('tournament-detail-view').classList.remove('hidden');
+
+      renderTournamentDetail();
+    }
+
+    function backToCalendar() {
+      activeWeekId = null;
+      activeTournamentId = null;
+      document.getElementById('tournament-detail-view').classList.add('hidden');
+      document.getElementById('calendar-view').classList.remove('hidden');
+      renderCalendarView();
+    }
+
+    function statusDotClass(status) {
+      if (status === 'green') return 'bg-emerald-400';
+      if (status === 'red') return 'bg-rose-500';
+      return 'bg-amber-400';
+    }
+
+    function nextStatus(status) {
+      if (status === 'amber') return 'green';
+      if (status === 'green') return 'red';
+      return 'amber';
+    }
+
+    function renderTournamentDetail() {
+      const ctx = findTournamentContext(activeWeekId, activeTournamentId);
+      if (!ctx) {
+        backToCalendar();
+        return;
+      }
+      const { week, tournament: t } = ctx;
+      const stats = getTournamentStats(t);
+
+      const weekLabel = `WK${week.weekNumber} ${week.year}`;
+      const weekPill = document.getElementById('detail-week-pill');
+      if (weekPill) weekPill.textContent = weekLabel;
+      document.getElementById('detail-week-badge').textContent = weekLabel;
+      document.getElementById('detail-level-badge').textContent = t.level || `Level ${t.minLevel ?? 1}–${t.maxLevel ?? 10}`;
+      document.getElementById('detail-duration-badge').textContent = `⏱️ ${formatDurationLabel(t.durationMinutes || 90)}`;
+      document.getElementById('detail-tournament-name').textContent = t.name;
+      document.getElementById('detail-club-name').textContent = `📍 ${t.club}`;
+      document.getElementById('detail-datetime').textContent = `📅 ${formatDateTimeDisplay(t.dateISO, t.time24)}`;
+      document.getElementById('detail-spots-summary').textContent = `${stats.joined} player(s) listed • ${stats.openSpots} open partner spot(s)`;
+
+      const tbody = document.getElementById('players-table-body');
+      const rows = t.rows || [];
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 px-4 text-center text-slate-400 text-sm">
+              No entries yet. Click <strong>+ Add row</strong> below to add yourself, a pair, or look for a partner.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((row, idx) => {
+        const p1 = row.player1 || { name: '', level: '', status: 'amber' };
+        const partner = row.partner || { name: '', level: '', status: 'red' };
+        const p1Name = p1.name && p1.name.trim() ? escapeHtml(p1.name) : '<span class="text-rose-400 font-semibold">+ Claim Player 1</span>';
+        const p1Level = p1.level && String(p1.level).trim() ? escapeHtml(p1.level) : '-';
+        const partnerName = partner.name && partner.name.trim()
+          ? escapeHtml(partner.name)
+          : '<span class="text-rose-400 font-semibold underline">+ Claim Partner Spot</span>';
+        const partnerLevel = partner.level && String(partner.level).trim() ? escapeHtml(partner.level) : '-';
+
+        return `
+          <tr class="hover:bg-slate-900/60 transition">
+            <td class="py-3.5 px-4 font-bold text-slate-400">${idx + 1}</td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center justify-between gap-3">
+                <button type="button" onclick="openPlayerModal(${idx}, 'player1', false)" class="text-left font-semibold text-white hover:text-blue-300 transition">
+                  ${p1Name}
+                </button>
+                <button type="button" onclick="toggleSlotStatus(${idx}, 'player1')" title="Toggle status"
+                  class="w-5 h-5 rounded-full ${statusDotClass(p1.status)} shrink-0 shadow"></button>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <button type="button" onclick="openPlayerModal(${idx}, 'player1', true)" class="font-semibold text-slate-200 hover:text-blue-300 transition">
+                ${p1Level}
+              </button>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center justify-between gap-3">
+                <button type="button" onclick="openPlayerModal(${idx}, 'partner', false)" class="text-left font-semibold text-white hover:text-blue-300 transition">
+                  ${partnerName}
+                </button>
+                <button type="button" onclick="toggleSlotStatus(${idx}, 'partner')" title="Toggle status"
+                  class="w-5 h-5 rounded-full ${statusDotClass(partner.status)} shrink-0 shadow"></button>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <button type="button" onclick="openPlayerModal(${idx}, 'partner', true)" class="font-semibold text-slate-200 hover:text-blue-300 transition">
+                ${partnerLevel}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleSlotStatus(rowIndex, slot) {
+      const ctx = findTournamentContext(activeWeekId, activeTournamentId);
+      if (!ctx) return;
+      const row = ctx.tournament.rows[rowIndex];
+      if (!row || !row[slot]) return;
+      row[slot].status = nextStatus(row[slot].status);
+      saveState();
+      renderTournamentDetail();
+    }
+
+    function openPlayerModal(rowIndex, slot, focusLevel = false) {
+      const ctx = findTournamentContext(activeWeekId, activeTournamentId);
+      if (!ctx) return;
+
+      const isNewRow = rowIndex === null || rowIndex === undefined;
+      const targetIndex = isNewRow ? ctx.tournament.rows.length : rowIndex;
+      const targetSlot = slot || 'player1';
+
+      const existingRow = !isNewRow ? ctx.tournament.rows[targetIndex] : null;
+      const spotData = existingRow && existingRow[targetSlot]
+        ? existingRow[targetSlot]
+        : { name: '', level: '', status: targetSlot === 'partner' ? 'amber' : 'green' };
+
+      document.getElementById('player-row-index').value = isNewRow ? 'new' : String(targetIndex);
+      document.getElementById('player-slot').value = targetSlot;
+      document.getElementById('modal-player-title').textContent = isNewRow
+        ? 'Add Player Row'
+        : `Edit ${targetSlot === 'partner' ? 'Partner' : 'Player 1'} (Row ${targetIndex + 1})`;
+
+      document.getElementById('input-player-name').value = spotData.name || '';
+      document.getElementById('input-player-level').value = spotData.level || '';
+      document.getElementById('input-player-status').value = spotData.status || 'amber';
+      document.getElementById('btn-remove-player').classList.toggle('hidden', isNewRow);
+
+      document.getElementById('modal-player').classList.remove('hidden');
+      setTimeout(() => {
+        const el = focusLevel
+          ? document.getElementById('input-player-level')
+          : document.getElementById('input-player-name');
+        if (el) {
+          el.focus();
+          if (typeof el.select === 'function') el.select();
+        }
+      }, 30);
+    }
+
+    function closePlayerModal() {
+      document.getElementById('modal-player').classList.add('hidden');
+    }
+
+    function handleSavePlayer(event) {
+      event.preventDefault();
+      const ctx = findTournamentContext(activeWeekId, activeTournamentId);
+      if (!ctx) return;
+
+      const rawIdx = document.getElementById('player-row-index').value;
+      const slot = document.getElementById('player-slot').value || 'player1';
+      const name = document.getElementById('input-player-name').value.trim();
+      const levelCheck = normalizeLevelInput(document.getElementById('input-player-level').value);
+      const status = document.getElementById('input-player-status').value;
+
+      if (!levelCheck.valid) {
+        showToast('Level must be between 1 and 10 (e.g. 1,5 or 1,4)');
+        return;
+      }
+
+      if (!name) {
+        showToast('Please enter a player name');
+        return;
+      }
+
+      if (rawIdx === 'new') {
+        const newRow = {
+          player1: { name: '', level: '', status: 'amber' },
+          partner: { name: '', level: '', status: 'red' }
+        };
+        newRow[slot] = { name, level: levelCheck.formatted, status };
+        ctx.tournament.rows.push(newRow);
+      } else {
+        const idx = Number(rawIdx);
+        const row = ctx.tournament.rows[idx];
+        if (row) {
+          row[slot] = { name, level: levelCheck.formatted, status };
+        }
+      }
+
+      saveState();
+      closePlayerModal();
+      renderTournamentDetail();
+      showToast('Player spot saved');
+    }
+
+    function handleRemovePlayerSpot() {
+      const ctx = findTournamentContext(activeWeekId, activeTournamentId);
+      if (!ctx) return;
+      const rawIdx = document.getElementById('player-row-index').value;
+      const slot = document.getElementById('player-slot').value || 'player1';
+      if (rawIdx === 'new') {
+        closePlayerModal();
+        return;
+      }
+      const idx = Number(rawIdx);
+      const row = ctx.tournament.rows[idx];
+      if (!row) return;
+
+      row[slot] = { name: '', level: '', status: 'red' };
+      const p1Empty = !row.player1 || !row.player1.name || !row.player1.name.trim();
+      const p2Empty = !row.partner || !row.partner.name || !row.partner.name.trim();
+      if (p1Empty && p2Empty) {
+        ctx.tournament.rows.splice(idx, 1);
+      }
+
+      saveState();
+      closePlayerModal();
+      renderTournamentDetail();
+      showToast('Spot cleared');
+    }
+
+    function getDefaultFutureDateAndTime() {
+      const future = new Date(Date.now() + (AUTO_REMOVE_HOURS + 2) * 60 * 60 * 1000);
+      return {
+        dateISO: toLocalDateISO(future),
+        time24: snapTimeTo15Minutes(`${String(future.getHours()).padStart(2, '0')}:${String(future.getMinutes()).padStart(2, '0')}`)
+      };
+    }
+
+    function openNewTournamentModal() {
+      const def = getDefaultFutureDateAndTime();
+      document.getElementById('modal-tournament-title').textContent = 'Post New Tournament';
+      document.getElementById('edit-tournament-id').value = '';
+      document.getElementById('edit-week-id').value = '';
+      document.getElementById('btn-delete-tournament').classList.add('hidden');
+
+      document.getElementById('input-t-name').value = '';
+      document.getElementById('input-t-club').value = '';
+      document.getElementById('input-t-min-level').value = '3';
+      document.getElementById('input-t-max-level').value = '6';
+      document.getElementById('input-t-date').value = def.dateISO;
+      populate15MinuteSelect(document.getElementById('input-t-time'), def.time24);
+      document.getElementById('input-t-duration').value = '90';
+
+      document.getElementById('modal-tournament').classList.remove('hidden');
+      updateTournamentModalPreview();
+    }
+
+    function openNewTournamentModalForWeek(weekNumber, year) {
+      openNewTournamentModal();
+      const minAllowed = new Date(Date.now() + AUTO_REMOVE_HOURS * 60 * 60 * 1000);
+      for (let i = 0; i < 370; i++) {
+        const candidate = new Date(year, 0, 1 + i);
+        const iso = toLocalDateISO(candidate);
+        const info = getISOWeekInfo(iso);
+        if (info.weekNumber === weekNumber && info.year === year && candidate >= minAllowed) {
+          document.getElementById('input-t-date').value = iso;
+          updateTournamentModalPreview();
+          break;
+        }
+      }
+    }
+
+    function openEditActiveTournamentModal() {
+      const ctx = findTournamentContext(activeWeekId, activeTournamentId);
+      if (!ctx) return;
+      const { week, tournament: t } = ctx;
+
+      document.getElementById('modal-tournament-title').textContent = 'Edit Tournament';
+      document.getElementById('edit-tournament-id').value = t.id;
+      document.getElementById('edit-week-id').value = week.id;
+      document.getElementById('btn-delete-tournament').classList.remove('hidden');
+
+      document.getElementById('input-t-name').value = t.name || '';
+      document.getElementById('input-t-club').value = t.club || '';
+      document.getElementById('input-t-min-level').value = t.minLevel ?? 1;
+      document.getElementById('input-t-max-level').value = t.maxLevel ?? 10;
+      document.getElementById('input-t-date').value = t.dateISO || toLocalDateISO(new Date());
+      populate15MinuteSelect(document.getElementById('input-t-time'), t.time24 || '16:00');
+      document.getElementById('input-t-duration').value = String(snapDurationTo30Minutes(t.durationMinutes || 90));
+
+      document.getElementById('modal-tournament').classList.remove('hidden');
+      updateTournamentModalPreview();
+    }
+
+    function closeTournamentModal() {
+      document.getElementById('modal-tournament').classList.add('hidden');
+    }
+
+    function updateTournamentModalPreview() {
+      const dateISO = document.getElementById('input-t-date').value;
+      const time24 = snapTimeTo15Minutes(document.getElementById('input-t-time').value || '16:00');
+      const durMins = snapDurationTo30Minutes(document.getElementById('input-t-duration').value || 90);
+      const { weekNumber, year } = getISOWeekInfo(dateISO);
+
+      const previewEl = document.getElementById('tournament-preview-text');
+      if (previewEl) {
+        previewEl.textContent = `${formatDateTimeDisplay(dateISO, time24)} • ${formatDurationLabel(durMins)} (WK${weekNumber} ${year})`;
+      }
+
+      const banner = document.getElementById('tournament-time-blocked-banner');
+      const saveBtn = document.getElementById('btn-save-tournament');
+      const blocked = isWithinFourHoursBeforeStart(dateISO, time24);
+
+      if (blocked) {
+        banner.classList.remove('hidden');
+        saveBtn.disabled = true;
+        saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        banner.classList.add('hidden');
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function handleSaveTournament(event) {
+      event.preventDefault();
+      const name = document.getElementById('input-t-name').value.trim();
+      const club = document.getElementById('input-t-club').value.trim();
+      const minLvl = Number(document.getElementById('input-t-min-level').value);
+      const maxLvl = Number(document.getElementById('input-t-max-level').value);
+      const dateISO = document.getElementById('input-t-date').value;
+      const time24 = snapTimeTo15Minutes(document.getElementById('input-t-time').value || '16:00');
+      const durationMinutes = snapDurationTo30Minutes(document.getElementById('input-t-duration').value || 90);
+
+      if (!name || !club || !dateISO) {
+        showToast('Please fill out tournament name, club, and date');
+        return;
+      }
+
+      if (!Number.isFinite(minLvl) || !Number.isFinite(maxLvl) || minLvl < 1 || maxLvl > 10 || minLvl > maxLvl) {
+        showToast('Levels must be between 1 and 10 (Min ≤ Max)');
+        return;
+      }
+
+      if (isWithinFourHoursBeforeStart(dateISO, time24)) {
+        updateTournamentModalPreview();
+        showToast('Cannot schedule within 4 hours of start time');
+        return;
+      }
+
+      const { weekNumber, year } = getISOWeekInfo(dateISO);
+      let targetWeek = appState.weeks.find(w => w.weekNumber === weekNumber && w.year === year);
+      if (!targetWeek) {
+        targetWeek = {
+          id: `wk-${weekNumber}-${year}-${Date.now().toString().slice(-3)}`,
+          weekNumber,
+          year,
+          tournaments: []
+        };
+        appState.weeks.push(targetWeek);
+      }
+
+      const editTId = document.getElementById('edit-tournament-id').value;
+      const editWId = document.getElementById('edit-week-id').value;
+      const levelStr = `Level ${minLvl}–${maxLvl}`;
+      const dtFormatted = formatDateTimeDisplay(dateISO, time24);
+
+      if (editTId) {
+        const oldCtx = findTournamentContext(editWId, editTId);
+        let existingRows = [];
+        if (oldCtx) {
+          existingRows = oldCtx.tournament.rows || [];
+          if (oldCtx.week.id !== targetWeek.id) {
+            oldCtx.week.tournaments = oldCtx.week.tournaments.filter(item => item.id !== editTId);
+            targetWeek.tournaments.push({
+              id: editTId,
+              name,
+              club,
+              minLevel: minLvl,
+              maxLevel: maxLvl,
+              level: levelStr,
+              dateISO,
+              time24,
+              durationMinutes,
+              dateTime: dtFormatted,
+              rows: existingRows
+            });
+          } else {
+            Object.assign(oldCtx.tournament, {
+              name,
+              club,
+              minLevel: minLvl,
+              maxLevel: maxLvl,
+              level: levelStr,
+              dateISO,
+              time24,
+              durationMinutes,
+              dateTime: dtFormatted
+            });
+          }
+        }
+        activeWeekId = targetWeek.id;
+        activeTournamentId = editTId;
+        showToast('Tournament updated');
+      } else {
+        const newId = `t-${Date.now()}`;
+        targetWeek.tournaments.push({
+          id: newId,
+          name,
+          club,
+          minLevel: minLvl,
+          maxLevel: maxLvl,
+          level: levelStr,
+          dateISO,
+          time24,
+          durationMinutes,
+          dateTime: dtFormatted,
+          rows: []
+        });
+        showToast('Tournament posted');
+      }
+
+      saveState();
+      closeTournamentModal();
+
+      if (!document.getElementById('tournament-detail-view').classList.contains('hidden')) {
+        renderTournamentDetail();
+      } else {
+        renderCalendarView();
+      }
+    }
+
+    function handleDeleteTournament() {
+      const tId = document.getElementById('edit-tournament-id').value;
+      const wId = document.getElementById('edit-week-id').value;
+      const week = appState.weeks.find(w => w.id === wId);
+      if (!week || !tId) return;
+
+      week.tournaments = (week.tournaments || []).filter(t => t.id !== tId);
+      saveState();
+      closeTournamentModal();
+      showToast('Tournament deleted');
+      backToCalendar();
+    }
+
+    function openQuickDateModal() {
+      const ctx = findTournamentContext(activeWeekId, activeTournamentId);
+      if (!ctx) return;
+      const { tournament: t } = ctx;
+
+      document.getElementById('quick-date-input').value = t.dateISO || toLocalDateISO(new Date());
+      populate15MinuteSelect(document.getElementById('quick-time-input'), t.time24 || '18:00');
+      document.getElementById('quick-duration-input').value = String(snapDurationTo30Minutes(t.durationMinutes || 90));
+      updateQuickDateBanner();
+      document.getElementById('modal-quick-date').classList.remove('hidden');
+    }
+
+    function closeQuickDateModal() {
+      document.getElementById('modal-quick-date').classList.add('hidden');
+    }
+
+    function updateQuickDateBanner() {
+      const dateISO = document.getElementById('quick-date-input').value;
+      const time24 = snapTimeTo15Minutes(document.getElementById('quick-time-input').value || '18:00');
+      const blocked = isWithinFourHoursBeforeStart(dateISO, time24);
+      const banner = document.getElementById('quick-date-blocked-banner');
+      const btn = document.getElementById('btn-save-quick-date');
+      banner.classList.toggle('hidden', !blocked);
+      btn.disabled = blocked;
+      btn.classList.toggle('opacity-50', blocked);
+      btn.classList.toggle('cursor-not-allowed', blocked);
+    }
+
+    function handleSaveQuickDate(event) {
+      event.preventDefault();
+      const ctx = findTournamentContext(activeWeekId, activeTournamentId);
+      if (!ctx) return;
+
+      const dateISO = document.getElementById('quick-date-input').value;
+      const time24 = snapTimeTo15Minutes(document.getElementById('quick-time-input').value || '18:00');
+      const durationMinutes = snapDurationTo30Minutes(document.getElementById('quick-duration-input').value || 90);
+
+      if (isWithinFourHoursBeforeStart(dateISO, time24)) {
+        updateQuickDateBanner();
+        showToast('Cannot schedule within 4 hours of start time');
+        return;
+      }
+
+      const { weekNumber, year } = getISOWeekInfo(dateISO);
+      let targetWeek = appState.weeks.find(w => w.weekNumber === weekNumber && w.year === year);
+      if (!targetWeek) {
+        targetWeek = {
+          id: `wk-${weekNumber}-${year}-${Date.now().toString().slice(-3)}`,
+          weekNumber,
+          year,
+          tournaments: []
+        };
+        appState.weeks.push(targetWeek);
+      }
+
+      const movedTournament = {
+        ...ctx.tournament,
+        dateISO,
+        time24,
+        durationMinutes,
+        dateTime: formatDateTimeDisplay(dateISO, time24)
+      };
+
+      if (ctx.week.id !== targetWeek.id) {
+        ctx.week.tournaments = ctx.week.tournaments.filter(item => item.id !== ctx.tournament.id);
+        targetWeek.tournaments.push(movedTournament);
+      } else {
+        Object.assign(ctx.tournament, movedTournament);
+      }
+
+      activeWeekId = targetWeek.id;
+      activeTournamentId = movedTournament.id;
+      saveState();
+      closeQuickDateModal();
+      renderTournamentDetail();
+      showToast('Schedule updated');
+    }
+
+    function openShareSummaryModal() {
+      purgeExpiredEventsInState(appState);
+      const lines = ['🎾 PADEL CALENDAR SUMMARY', ''];
+      appState.weeks.forEach(w => {
+        const list = w.tournaments || [];
+        if (list.length === 0) return;
+        lines.push(`--- WK${w.weekNumber} ${w.year} ---`);
+        list.forEach(t => {
+          const stats = getTournamentStats(t);
+          lines.push(`• ${t.name} (${t.club}) — ${t.level || 'Level 1–10'}`);
+          lines.push(`  📅 ${formatDateTimeDisplay(t.dateISO, t.time24)} • ⏱️ ${formatDurationLabel(t.durationMinutes || 90)}`);
+          lines.push(`  👥 ${stats.joined} joined • ${stats.openSpots} open partner spot(s)`);
+        });
+        lines.push('');
+      });
+      document.getElementById('share-summary-text').value = lines.join('\n').trim() || 'No upcoming padel tournaments scheduled.';
+      document.getElementById('modal-share').classList.remove('hidden');
+    }
+
+    function closeShareSummaryModal() {
+      document.getElementById('modal-share').classList.add('hidden');
+    }
+
+    function copyShareSummary() {
+      const textarea = document.getElementById('share-summary-text');
+      if (!textarea) return;
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Summary copied to clipboard');
+      } catch (err) {
+        showToast('Select and copy text manually');
+      }
+    }
+
+    function openWhatsAppHubModal() {
+      document.getElementById('modal-whatsapp').classList.remove('hidden');
+    }
+
+    function closeWhatsAppHubModal() {
+      document.getElementById('modal-whatsapp').classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populate15MinuteSelect(document.getElementById('input-t-time'), '18:00');
+      populate15MinuteSelect(document.getElementById('quick-time-input'), '18:00');
+      renderCalendarView();
+    });
+  </script>
+</body>
+</html>
